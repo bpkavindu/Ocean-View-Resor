@@ -1,15 +1,23 @@
 import { useState } from 'react'
 import api from '../api/api'
 import type { Reservation } from '../types/models'
+import { useAuth } from '../auth/AuthProvider'
+import LoginRequiredModal from '../components/LoginRequiredModal'
 
 export default function ReservationDetails(){
+  const { token } = useAuth()
   const [resNo,setResNo]=useState('')
   const [reservation,setReservation]=useState<Reservation | null>(null)
   const [error,setError]=useState<string | null>(null)
+  const [showLoginModal, setShowLoginModal] = useState(false)
 
   const search = async (e:React.FormEvent)=>{
     e.preventDefault()
     setError(null)
+    if(!token){
+      setShowLoginModal(true)
+      return
+    }
     try{
       const resp = await api.get(`/reservations/${encodeURIComponent(resNo)}`)
       setReservation(resp.data as Reservation)
@@ -38,6 +46,7 @@ export default function ReservationDetails(){
           <div><strong>Check-Out:</strong> {reservation.checkOut}</div>
         </div>
       )}
+      <LoginRequiredModal open={showLoginModal} onClose={() => setShowLoginModal(false)} />
     </div>
   )
 }

@@ -131,7 +131,7 @@ export default function Register() {
 
   const extractIdDetails = async () => {
     if (!frontImage && !backImage) {
-      setMessage('Please upload at least one ID image (front or back)')
+      setMessage('ID upload is optional. Add front/back image only if you want auto-fill extraction.')
       return
     }
 
@@ -175,7 +175,7 @@ export default function Register() {
   return (
     <div className="card slide-up mx-auto w-full max-w-3xl">
       <h2 className="page-title mb-2">Register User With ID Scan</h2>
-      <p className="muted mb-5 text-sm">Upload front, back, or both sides of an ID card, extract details, then create the account.</p>
+      <p className="muted mb-5 text-sm">ID upload is optional. You can create account directly, or upload front/back image for auto-fill.</p>
       {message && (
         <div className={`mb-4 ${message.includes('extracted') ? 'status-ok' : 'status-error'}`}>{message}</div>
       )}

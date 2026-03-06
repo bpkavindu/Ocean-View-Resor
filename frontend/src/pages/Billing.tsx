@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import api from '../api/api'
+import { useAuth } from '../auth/AuthProvider'
+import LoginRequiredModal from '../components/LoginRequiredModal'
 
 const rates: Record<string, number> = { Single: 5000, Double: 8000, Deluxe: 12000 }
 
@@ -11,13 +13,19 @@ function nights(checkIn:string, checkOut:string){
 }
 
 export default function Billing(){
+  const { token } = useAuth()
   const [resNo,setResNo]=useState('')
   const [data,setData]=useState<any>(null)
   const [error,setError]=useState<string|null>(null)
+  const [showLoginModal, setShowLoginModal] = useState(false)
 
   const fetch = async (e:React.FormEvent)=>{
     e.preventDefault()
     setError(null)
+    if(!token){
+      setShowLoginModal(true)
+      return
+    }
     try{
       const resp = await api.get(`/reservations/${encodeURIComponent(resNo)}`)
       setData(resp.data)
@@ -58,6 +66,7 @@ export default function Billing(){
           </div>
         </div>
       )}
+      <LoginRequiredModal open={showLoginModal} onClose={() => setShowLoginModal(false)} />
     </div>
   )
 }

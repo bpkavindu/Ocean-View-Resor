@@ -1,8 +1,11 @@
 import { useState } from 'react'
 import api from '../api/api'
 import type { ReservationRequest, Reservation } from '../types/models'
+import { useAuth } from '../auth/AuthProvider'
+import LoginRequiredModal from '../components/LoginRequiredModal'
 
 export default function AddReservation(){
+  const { token } = useAuth()
   const [guestName,setGuestName]=useState('')
   const [address,setAddress]=useState('')
   const [contact,setContact]=useState('')
@@ -10,12 +13,17 @@ export default function AddReservation(){
   const [checkIn,setCheckIn]=useState('')
   const [checkOut,setCheckOut]=useState('')
   const [message,setMessage]=useState<string | null>(null)
+  const [showLoginModal, setShowLoginModal] = useState(false)
 
   const validateContact = (s:string)=>/^\+?\d{7,15}$/.test(s)
 
   const submit = async (e:React.FormEvent)=>{
     e.preventDefault()
     setMessage(null)
+    if(!token){
+      setShowLoginModal(true)
+      return
+    }
     if(!validateContact(contact)) return setMessage('Invalid contact number')
     if(!checkIn || !checkOut) return setMessage('Enter check-in and check-out dates')
     if(new Date(checkOut) <= new Date(checkIn)) return setMessage('Check-out must be after check-in')
@@ -73,6 +81,7 @@ export default function AddReservation(){
         </div>
         <button className="btn-primary w-full sm:w-auto">Create Reservation</button>
       </form>
+      <LoginRequiredModal open={showLoginModal} onClose={() => setShowLoginModal(false)} />
     </div>
   )
 }

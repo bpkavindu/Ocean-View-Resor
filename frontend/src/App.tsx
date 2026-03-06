@@ -1,6 +1,5 @@
-import type { ReactElement } from 'react'
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
-import { AuthProvider, useAuth } from './auth/AuthProvider'
+import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import { AuthProvider } from './auth/AuthProvider'
 import Navbar from './components/Navbar'
 import Login from './pages/Login'
 import Dashboard from './pages/Dashboard'
@@ -11,12 +10,6 @@ import ReservationDetails from './pages/ReservationDetails'
 import Billing from './pages/Billing'
 import Help from './pages/Help'
 import NotFound from './pages/NotFound'
-
-function PrivateRoute({ children }: { children: ReactElement }) {
-  const { token } = useAuth()
-  if (!token) return <Navigate to="/login" replace />
-  return children
-}
 
 export default function App() {
   return (
@@ -29,11 +22,11 @@ export default function App() {
               <Route path="/" element={<Landing />} />
               <Route path="/login" element={<Login />} />
               <Route path="/register" element={<Register />} />
-              <Route path="/dashboard" element={<PrivateRoute><Dashboard /></PrivateRoute>} />
-              <Route path="/add" element={<PrivateRoute><AddReservation /></PrivateRoute>} />
-              <Route path="/reservation/:id" element={<PrivateRoute><ReservationDetails /></PrivateRoute>} />
-              <Route path="/billing" element={<PrivateRoute><Billing /></PrivateRoute>} />
-              <Route path="/help" element={<PrivateRoute><Help /></PrivateRoute>} />
+              <Route path="/dashboard" element={<Dashboard />} />
+              <Route path="/add" element={<AddReservation />} />
+              <Route path="/reservation/:id" element={<ReservationDetails />} />
+              <Route path="/billing" element={<Billing />} />
+              <Route path="/help" element={<Help />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </main>
