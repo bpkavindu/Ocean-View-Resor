@@ -1,68 +1,124 @@
-:root {
-  font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
-  line-height: 1.5;
-  font-weight: 400;
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap');
 
-  color-scheme: light dark;
-  color: rgba(255, 255, 255, 0.87);
-  background-color: #242424;
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-a {
-  font-weight: 500;
-  color: #646cff;
-  text-decoration: inherit;
-}
-a:hover {
-  color: #535bf2;
-}
-
-body {
-  margin: 0;
-  display: flex;
-  place-items: center;
-  min-width: 320px;
-  min-height: 100vh;
-}
-
-h1 {
-  font-size: 3.2em;
-  line-height: 1.1;
-}
-
-button {
-  border-radius: 8px;
-  border: 1px solid transparent;
-  padding: 0.6em 1.2em;
-  font-size: 1em;
-  font-weight: 500;
-  font-family: inherit;
-  background-color: #1a1a1a;
-  cursor: pointer;
-  transition: border-color 0.25s;
-}
-button:hover {
-  border-color: #646cff;
-}
-button:focus,
-button:focus-visible {
-  outline: 4px auto -webkit-focus-ring-color;
-}
-
-@media (prefers-color-scheme: light) {
+@layer base {
   :root {
-    color: #213547;
-    background-color: #ffffff;
+    --ov-bg: #f4f7fb;
+    --ov-text: #0f172a;
+    --ov-muted: #475569;
+    --ov-brand: #0f766e;
+    --ov-brand-dark: #0f5f59;
+    --ov-accent: #f59e0b;
+    --ov-line: #dbe5ef;
   }
-  a:hover {
-    color: #747bff;
+
+  html, body, #root {
+    height: 100%;
   }
-  button {
-    background-color: #f9f9f9;
+
+  body {
+    margin: 0;
+    color: var(--ov-text);
+    background:
+      radial-gradient(circle at 12% -8%, rgba(15, 118, 110, 0.16), transparent 45%),
+      radial-gradient(circle at 88% 8%, rgba(245, 158, 11, 0.14), transparent 35%),
+      linear-gradient(180deg, #f9fbff 0%, var(--ov-bg) 100%);
+    font-family: 'Manrope', sans-serif;
+  }
+}
+
+@layer components {
+  .container {
+    @apply mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8;
+  }
+
+  .app-shell {
+    @apply min-h-screen pb-12;
+  }
+
+  .surface {
+    background: linear-gradient(180deg, #ffffff 0%, #fbfdff 100%);
+    border: 1px solid var(--ov-line);
+    box-shadow: 0 10px 35px rgba(15, 23, 42, 0.08);
+    @apply rounded-2xl;
+  }
+
+  .card {
+    @apply surface p-6 md:p-7;
+  }
+
+  .muted {
+    color: var(--ov-muted);
+  }
+
+  .page-title {
+    @apply text-2xl font-extrabold tracking-tight md:text-3xl;
+  }
+
+  .field-label {
+    @apply mb-1.5 block text-sm font-semibold text-slate-700;
+  }
+
+  .input {
+    @apply w-full rounded-xl border bg-white px-3 py-2.5 text-sm outline-none transition;
+    border-color: var(--ov-line);
+  }
+
+  .input:focus {
+    border-color: color-mix(in srgb, var(--ov-brand) 68%, white);
+    box-shadow: 0 0 0 4px rgba(15, 118, 110, 0.14);
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center rounded-xl px-4 py-2.5 text-sm font-semibold transition;
+  }
+
+  .btn-primary {
+    @apply btn text-white;
+    background: linear-gradient(135deg, var(--ov-brand) 0%, var(--ov-brand-dark) 100%);
+    box-shadow: 0 8px 18px rgba(15, 118, 110, 0.25);
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-1px);
+  }
+
+  .btn-secondary {
+    @apply btn border text-slate-700;
+    border-color: var(--ov-line);
+    background-color: #fff;
+  }
+
+  .status-error {
+    @apply rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700;
+  }
+
+  .status-ok {
+    @apply rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-700;
+  }
+
+  .hero-gradient {
+    background:
+      radial-gradient(circle at 16% 20%, rgba(15, 118, 110, 0.25), transparent 42%),
+      radial-gradient(circle at 88% 84%, rgba(245, 158, 11, 0.22), transparent 38%),
+      linear-gradient(135deg, #062c35 0%, #0f766e 55%, #0b5a8c 100%);
+  }
+
+  .slide-up {
+    animation: slide-up 0.7s ease-out both;
+  }
+}
+
+@keyframes slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
