@@ -10,6 +10,7 @@ import ReservationDetails from './pages/ReservationDetails'
 import Billing from './pages/Billing'
 import Help from './pages/Help'
 import NotFound from './pages/NotFound'
+import ProtectedRoute from './components/ProtectedRoute'
 
 export default function App() {
   return (
@@ -22,7 +23,7 @@ export default function App() {
               <Route path="/" element={<Landing />} />
               <Route path="/login" element={<Login />} />
               <Route path="/register" element={<Register />} />
-              <Route path="/dashboard" element={<Dashboard />} />
+              <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
               <Route path="/add" element={<AddReservation />} />
               <Route path="/reservation/:id" element={<ReservationDetails />} />
               <Route path="/billing" element={<Billing />} />

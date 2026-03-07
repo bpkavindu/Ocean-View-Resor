@@ -2,6 +2,7 @@ package com.example.hotel.exception;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -27,6 +28,15 @@ public class GlobalExceptionHandler {
     public ResponseEntity<?> handleBadRequest(IllegalArgumentException ex){
         log.warn("BadRequest: {}", ex.getMessage(), ex);
         return ResponseEntity.badRequest().body(Map.of("error", ex.getMessage()));
+    }
+
+    @ExceptionHandler(DataAccessResourceFailureException.class)
+    public ResponseEntity<?> handleDatabaseUnavailable(DataAccessResourceFailureException ex){
+        log.error("Database unavailable: {}", ex.getMessage());
+        Map<String, String> response = new HashMap<>();
+        response.put("error", "Database unavailable. Please try again shortly.");
+        response.put("type", ex.getClass().getSimpleName());
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(response);
     }
 
     @ExceptionHandler(Exception.class)
