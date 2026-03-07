@@ -52,6 +52,6 @@ public class AuthController {
         }
         java.util.Set<String> roles = u.getRoles().stream().map(Enum::name).collect(Collectors.toSet());
         String token = tokenProvider.createToken(u.getUsername(), roles);
-        return ResponseEntity.ok(new AuthResponse(token));
+        return ResponseEntity.ok(new AuthResponse(token, roles));
     }
 }

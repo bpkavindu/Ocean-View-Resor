@@ -5,6 +5,7 @@ import { useAuth } from '../auth/AuthProvider'
 export default function Login() {
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const { login } = useAuth()
   const nav = useNavigate()
@@ -31,7 +32,21 @@ export default function Login() {
         </div>
         <div>
           <label className="field-label">Password</label>
-          <input value={password} onChange={e => setPassword(e.target.value)} type="password" className="input" />
+          <div className="relative">
+            <input
+              value={password}
+              onChange={e => setPassword(e.target.value)}
+              type={showPassword ? 'text' : 'password'}
+              className="input pr-20"
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword((v) => !v)}
+              className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md px-2 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-100"
+            >
+              {showPassword ? 'Hide' : 'Show'}
+            </button>
+          </div>
         </div>
         <button className="btn-primary w-full">Login</button>
       </form>

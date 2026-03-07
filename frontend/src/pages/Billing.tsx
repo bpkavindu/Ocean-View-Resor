@@ -3,8 +3,6 @@ import api from '../api/api'
 import { useAuth } from '../auth/AuthProvider'
 import LoginRequiredModal from '../components/LoginRequiredModal'
 
-const rates: Record<string, number> = { Single: 5000, Double: 8000, Deluxe: 12000 }
-
 function nights(checkIn:string, checkOut:string){
   const a = new Date(checkIn)
   const b = new Date(checkOut)
@@ -58,8 +56,8 @@ export default function Billing(){
           </div>
           <div className="surface p-5">
             <div><strong>Nights:</strong> {nights(data.checkIn, data.checkOut)}</div>
-            <div><strong>Rate:</strong> LKR {rates[data.roomType] || 0} / night</div>
-            <div className="mt-2"><strong>Total:</strong> LKR { (nights(data.checkIn,data.checkOut) * (rates[data.roomType]||0)).toLocaleString() }</div>
+            <div><strong>Rate:</strong> LKR {(data.roomPrice || 0).toLocaleString()} / night</div>
+            <div className="mt-2"><strong>Total:</strong> LKR { (nights(data.checkIn,data.checkOut) * (data.roomPrice || 0)).toLocaleString() }</div>
           </div>
           <div className="mt-4">
             <button onClick={printInvoice} className="btn-primary">Print Invoice</button>

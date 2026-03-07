@@ -5,15 +5,18 @@ export interface User {
 
 export interface AuthResponse {
   token: string
+  roles?: string[]
 }
 
 export interface Reservation {
   _id?: string
   reservationNumber: string
   guestName: string
-  address?: string
+  address: string
   contact: string
   roomType: string
+  roomNumber?: string
+  roomPrice?: number
   checkIn: string
   checkOut: string
   createdAt?: string
@@ -22,17 +25,20 @@ export interface Reservation {
 
 export interface ReservationRequest {
   guestName: string
-  address?: string
+  address: string
   contact: string
   roomType: string
+  roomId?: string
   checkIn: string
   checkOut: string
 }
 
 export interface Room {
+  id?: string
   _id?: string
   roomNumber: string
   roomType: string
+  pricePerNight: number
 }
 
 export interface LoginRequest {

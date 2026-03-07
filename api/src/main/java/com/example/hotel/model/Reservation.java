@@ -17,6 +17,8 @@ public class Reservation {
     private String contact;
     private String roomType;
     private String roomId; // assigned room id
+    private String roomNumber; // assigned room number snapshot
+    private Long roomPrice; // room price snapshot at booking time (LKR)
     private LocalDate checkIn;
     private LocalDate checkOut;
 }

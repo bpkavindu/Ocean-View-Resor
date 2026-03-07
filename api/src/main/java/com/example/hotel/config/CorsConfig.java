@@ -15,11 +15,15 @@ public class CorsConfig {
     @Value("${cors.allowed.origins:http://localhost:5173}")
     private String allowedOrigins;
 
+    @Value("${cors.allowed.origin.patterns:http://localhost:*,http://127.0.0.1:*}")
+    private String allowedOriginPatterns;
+
     @Bean
     public CorsFilter corsFilter() {
         CorsConfiguration cfg = new CorsConfiguration();
         cfg.setAllowCredentials(true);
         cfg.setAllowedOrigins(List.of(allowedOrigins.split(",")));
+        cfg.setAllowedOriginPatterns(List.of(allowedOriginPatterns.split(",")));
         cfg.setAllowedMethods(List.of("GET","POST","PUT","DELETE","OPTIONS"));
         cfg.setAllowedHeaders(List.of("*"));
 

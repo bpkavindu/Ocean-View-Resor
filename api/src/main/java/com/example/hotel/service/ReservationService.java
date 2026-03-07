@@ -25,6 +25,35 @@ public class ReservationService {
             throw new IllegalArgumentException("Invalid check-in/check-out dates");
         }
 
+        // If a specific room is selected, reserve that exact room.
+        if (req.getRoomId() != null && !req.getRoomId().isBlank()) {
+            Room selectedRoom = roomRepository.findById(req.getRoomId())
+                    .orElseThrow(() -> new IllegalArgumentException("Selected room not found"));
+
+            if (!selectedRoom.getRoomType().equals(req.getRoomType())) {
+                throw new IllegalArgumentException("Selected room does not match room type");
+            }
+
+            List<Reservation> existing = reservationRepository.findByRoomId(selectedRoom.getId());
+            boolean conflict = existing.stream().anyMatch(ex -> datesOverlap(ex.getCheckIn(), ex.getCheckOut(), req.getCheckIn(), req.getCheckOut()));
+            if (conflict) {
+                throw new IllegalStateException("Selected room is not available for the chosen dates");
+            }
+
+            Reservation res = new Reservation();
+            res.setReservationNumber(generateReservationNumber());
+            res.setGuestName(req.getGuestName().trim());
+            res.setAddress(req.getAddress().trim());
+            res.setContact(req.getContact().trim());
+            res.setRoomType(selectedRoom.getRoomType());
+            res.setRoomId(selectedRoom.getId());
+            res.setRoomNumber(selectedRoom.getRoomNumber());
+            res.setRoomPrice(selectedRoom.getPricePerNight() != null ? selectedRoom.getPricePerNight() : defaultRate(selectedRoom.getRoomType()));
+            res.setCheckIn(req.getCheckIn());
+            res.setCheckOut(req.getCheckOut());
+            return reservationRepository.save(res);
+        }
+
         // find available room of requested type
         List<Room> rooms = roomRepository.findByRoomType(req.getRoomType());
         for(Room r: rooms){
@@ -33,11 +62,13 @@ public class ReservationService {
             if(!conflict){
                 Reservation res = new Reservation();
                 res.setReservationNumber(generateReservationNumber());
-                res.setGuestName(req.getGuestName());
-                res.setAddress(req.getAddress());
-                res.setContact(req.getContact());
-                res.setRoomType(req.getRoomType());
+                res.setGuestName(req.getGuestName().trim());
+                res.setAddress(req.getAddress().trim());
+                res.setContact(req.getContact().trim());
+                res.setRoomType(r.getRoomType());
                 res.setRoomId(r.getId());
+                res.setRoomNumber(r.getRoomNumber());
+                res.setRoomPrice(r.getPricePerNight() != null ? r.getPricePerNight() : defaultRate(r.getRoomType()));
                 res.setCheckIn(req.getCheckIn());
                 res.setCheckOut(req.getCheckOut());
                 return reservationRepository.save(res);
@@ -47,11 +78,12 @@ public class ReservationService {
     }
 
     public Optional<Reservation> findByReservationNumber(String reservationNumber){
-        return reservationRepository.findByReservationNumber(reservationNumber);
+        return reservationRepository.findByReservationNumber(reservationNumber)
+                .map(this::ensureRoomPrice);
     }
 
     public java.util.List<Reservation> listAll(){
-        return reservationRepository.findAll();
+        return reservationRepository.findAll().stream().map(this::ensureRoomPrice).toList();
     }
 
     public boolean deleteById(String id){
@@ -76,10 +108,14 @@ public class ReservationService {
                 .anyMatch(r -> datesOverlap(r.getCheckIn(), r.getCheckOut(), req.getCheckIn(), req.getCheckOut()));
         if(conflict) throw new IllegalStateException("Updated dates conflict with existing booking");
 
-        existing.setGuestName(req.getGuestName());
-        existing.setAddress(req.getAddress());
-        existing.setContact(req.getContact());
-        existing.setRoomType(req.getRoomType());
+        existing.setGuestName(req.getGuestName().trim());
+        existing.setAddress(req.getAddress().trim());
+        existing.setContact(req.getContact().trim());
+        roomRepository.findById(existing.getRoomId()).ifPresent(room -> {
+            existing.setRoomType(room.getRoomType());
+            existing.setRoomNumber(room.getRoomNumber());
+            existing.setRoomPrice(room.getPricePerNight() != null ? room.getPricePerNight() : defaultRate(room.getRoomType()));
+        });
         existing.setCheckIn(req.getCheckIn());
         existing.setCheckOut(req.getCheckOut());
         return reservationRepository.save(existing);
@@ -92,5 +128,37 @@ public class ReservationService {
     private boolean datesOverlap(java.time.LocalDate aStart, java.time.LocalDate aEnd, java.time.LocalDate bStart, java.time.LocalDate bEnd){
         // [aStart, aEnd) overlaps [bStart, bEnd) if aStart < bEnd && bStart < aEnd
         return aStart.isBefore(bEnd) && bStart.isBefore(aEnd);
+    }
+
+    private long defaultRate(String roomType) {
+        if ("Single".equals(roomType)) return 5000L;
+        if ("Double".equals(roomType)) return 8000L;
+        return 12000L;
+    }
+
+    private Reservation ensureRoomPrice(Reservation reservation) {
+        boolean hasPrice = reservation.getRoomPrice() != null && reservation.getRoomPrice() > 0;
+        boolean hasRoomNumber = reservation.getRoomNumber() != null && !reservation.getRoomNumber().isBlank();
+        if (hasPrice && hasRoomNumber) {
+            return reservation;
+        }
+
+        Long resolvedPrice = null;
+        String resolvedRoomNumber = reservation.getRoomNumber();
+        if (reservation.getRoomId() != null && !reservation.getRoomId().isBlank()) {
+            Room room = roomRepository.findById(reservation.getRoomId()).orElse(null);
+            if (room != null) {
+                resolvedPrice = room.getPricePerNight();
+                resolvedRoomNumber = room.getRoomNumber();
+            }
+        }
+
+        if (resolvedPrice == null || resolvedPrice <= 0) {
+            resolvedPrice = defaultRate(reservation.getRoomType());
+        }
+
+        reservation.setRoomPrice(resolvedPrice);
+        reservation.setRoomNumber(resolvedRoomNumber);
+        return reservationRepository.save(reservation);
     }
 }

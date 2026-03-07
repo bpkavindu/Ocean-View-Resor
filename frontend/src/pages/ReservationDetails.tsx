@@ -40,8 +40,10 @@ export default function ReservationDetails(){
         <div className="surface mt-4 space-y-3 p-5">
           <div><strong>Reservation No:</strong> {reservation.reservationNumber}</div>
           <div><strong>Guest:</strong> {reservation.guestName}</div>
+          <div><strong>Address:</strong> {reservation.address || '-'}</div>
           <div><strong>Contact:</strong> {reservation.contact}</div>
           <div><strong>Room Type:</strong> {reservation.roomType}</div>
+          <div><strong>Room Price:</strong> LKR {(reservation.roomPrice || 0).toLocaleString()}</div>
           <div><strong>Check-In:</strong> {reservation.checkIn}</div>
           <div><strong>Check-Out:</strong> {reservation.checkOut}</div>
         </div>

@@ -5,7 +5,7 @@ const navBase = 'rounded-lg px-3 py-1.5 text-sm font-semibold text-slate-600 tra
 const navActive = 'bg-slate-100 text-slate-900'
 
 export default function Navbar() {
-  const { token, logout } = useAuth()
+  const { token, isAdmin, logout } = useAuth()
 
   return (
     <header className="sticky top-0 z-20 border-b border-slate-200/70 bg-white/80 backdrop-blur">
@@ -18,6 +18,8 @@ export default function Navbar() {
           <nav className="hidden items-center gap-1 md:flex">
             <NavLink to="/dashboard" className={({ isActive }) => `${navBase} ${isActive ? navActive : ''}`}>Dashboard</NavLink>
             <NavLink to="/add" className={({ isActive }) => `${navBase} ${isActive ? navActive : ''}`}>Add Reservation</NavLink>
+            <NavLink to="/reservations" className={({ isActive }) => `${navBase} ${isActive ? navActive : ''}`}>Saved Reservations</NavLink>
+            {isAdmin && <NavLink to="/rooms" className={({ isActive }) => `${navBase} ${isActive ? navActive : ''}`}>Rooms</NavLink>}
             <NavLink to="/billing" className={({ isActive }) => `${navBase} ${isActive ? navActive : ''}`}>Billing</NavLink>
             <NavLink to="/help" className={({ isActive }) => `${navBase} ${isActive ? navActive : ''}`}>Help</NavLink>
             <NavLink to="/register" className={({ isActive }) => `${navBase} ${isActive ? navActive : ''}`}>Register User</NavLink>

@@ -31,6 +31,9 @@ public class SecurityConfig {
     @Value("${cors.allowed.origins:http://localhost:5173,http://localhost:5174}")
     private String allowedOrigins;
 
+    @Value("${cors.allowed.origin.patterns:http://localhost:*,http://127.0.0.1:*}")
+    private String allowedOriginPatterns;
+
     @Bean
     public PasswordEncoder passwordEncoder(){
         return new BCryptPasswordEncoder();
@@ -41,6 +44,7 @@ public class SecurityConfig {
         CorsConfiguration cfg = new CorsConfiguration();
         cfg.setAllowCredentials(true);
         cfg.setAllowedOrigins(Arrays.asList(allowedOrigins.split(",")));
+        cfg.setAllowedOriginPatterns(Arrays.asList(allowedOriginPatterns.split(",")));
         cfg.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         cfg.setAllowedHeaders(Arrays.asList("*"));
         cfg.setMaxAge(3600L);

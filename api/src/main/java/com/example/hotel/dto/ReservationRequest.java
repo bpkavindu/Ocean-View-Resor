@@ -3,6 +3,7 @@ package com.example.hotel.dto;
 import lombok.Data;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import java.time.LocalDate;
 
@@ -11,6 +12,7 @@ public class ReservationRequest {
     @NotBlank
     private String guestName;
 
+    @NotBlank
     private String address;
 
     @NotBlank
@@ -20,6 +22,12 @@ public class ReservationRequest {
     @NotBlank
     private String roomType;
 
+    // Selected room id from room list. Optional for backward compatibility.
+    private String roomId;
+
+    @NotNull
     private LocalDate checkIn;
+
+    @NotNull
     private LocalDate checkOut;
 }

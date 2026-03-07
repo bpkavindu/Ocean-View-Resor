@@ -44,7 +44,7 @@ public class InvoiceService {
                 long nights = java.time.Duration.between(r.getCheckIn().atStartOfDay(), r.getCheckOut().atStartOfDay()).toDays();
                 cs.showText("Nights: " + nights);
                 cs.newLineAtOffset(0, -15);
-                long rate = r.getRoomType().equals("Single") ? 5000L : r.getRoomType().equals("Double") ? 8000L : 12000L;
+                long rate = r.getRoomPrice() != null ? r.getRoomPrice() : (r.getRoomType().equals("Single") ? 5000L : r.getRoomType().equals("Double") ? 8000L : 12000L);
                 cs.showText("Rate (LKR): " + rate);
                 cs.newLineAtOffset(0, -15);
                 cs.showText("Total (LKR): " + (nights*rate));

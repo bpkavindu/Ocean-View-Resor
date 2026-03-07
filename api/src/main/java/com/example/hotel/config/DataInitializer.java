@@ -45,15 +45,28 @@ public class DataInitializer {
                 if(roomRepository.count()==0){
                     // create some rooms
                     IntStream.rangeClosed(101,110).forEach(n->{
-                        Room r = new Room(); r.setRoomNumber(String.valueOf(n)); r.setRoomType("Single"); roomRepository.save(r);
+                        Room r = new Room(); r.setRoomNumber(String.valueOf(n)); r.setRoomType("Single"); r.setPricePerNight(5000L); roomRepository.save(r);
                     });
                     IntStream.rangeClosed(201,205).forEach(n->{
-                        Room r = new Room(); r.setRoomNumber(String.valueOf(n)); r.setRoomType("Double"); roomRepository.save(r);
+                        Room r = new Room(); r.setRoomNumber(String.valueOf(n)); r.setRoomType("Double"); r.setPricePerNight(8000L); roomRepository.save(r);
                     });
                     IntStream.rangeClosed(301,303).forEach(n->{
-                        Room r = new Room(); r.setRoomNumber(String.valueOf(n)); r.setRoomType("Deluxe"); roomRepository.save(r);
+                        Room r = new Room(); r.setRoomNumber(String.valueOf(n)); r.setRoomType("Deluxe"); r.setPricePerNight(12000L); roomRepository.save(r);
                     });
                     log.info("Seeded sample rooms");
+                } else {
+                    // Backfill missing prices for existing rooms in older databases.
+                    roomRepository.findAll().forEach(room -> {
+                        if (room.getPricePerNight() == null || room.getPricePerNight() <= 0) {
+                            long price = switch (room.getRoomType()) {
+                                case "Single" -> 5000L;
+                                case "Double" -> 8000L;
+                                default -> 12000L;
+                            };
+                            room.setPricePerNight(price);
+                            roomRepository.save(room);
+                        }
+                    });
                 }
             }catch(Exception e){
                 log.warn("DataInitializer: MongoDB not available during startup. Continuing without seed data. Detail: {}", e.getMessage());

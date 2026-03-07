@@ -11,6 +11,8 @@ import Billing from './pages/Billing'
 import Help from './pages/Help'
 import NotFound from './pages/NotFound'
 import ProtectedRoute from './components/ProtectedRoute'
+import SavedReservations from './pages/SavedReservations'
+import RoomsManagement from './pages/RoomsManagement'
 
 export default function App() {
   return (
@@ -25,6 +27,8 @@ export default function App() {
               <Route path="/register" element={<Register />} />
               <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
               <Route path="/add" element={<AddReservation />} />
+              <Route path="/rooms" element={<ProtectedRoute requireAdmin><RoomsManagement /></ProtectedRoute>} />
+              <Route path="/reservations" element={<ProtectedRoute><SavedReservations /></ProtectedRoute>} />
               <Route path="/reservation/:id" element={<ReservationDetails />} />
               <Route path="/billing" element={<Billing />} />
               <Route path="/help" element={<Help />} />

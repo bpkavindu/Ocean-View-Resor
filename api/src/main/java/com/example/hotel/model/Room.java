@@ -11,4 +11,5 @@ public class Room {
     private String id;
     private String roomNumber;
     private String roomType; // Single, Double, Deluxe
+    private Long pricePerNight; // LKR
 }

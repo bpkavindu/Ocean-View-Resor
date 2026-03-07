@@ -1,6 +1,6 @@
 import axios, { AxiosHeaders } from 'axios'
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080/api'
+const API_URL = 'http://localhost:8082/api'
 
 const api = axios.create({
   baseURL: API_URL,
@@ -23,9 +23,11 @@ api.interceptors.response.use(
   (resp) => resp,
   (err) => {
     if (err.response && err.response.status === 401) {
-      // Optionally, we could clear token and redirect to login
       localStorage.removeItem('token')
-      // window.location.href = '/login'
+      localStorage.removeItem('roles')
+      if (typeof window !== 'undefined' && window.location.pathname !== '/login') {
+        window.location.href = '/login'
+      }
     }
     return Promise.reject(err)
   }

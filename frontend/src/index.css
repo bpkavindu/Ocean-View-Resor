@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -6,13 +6,13 @@
 
 @layer base {
   :root {
-    --ov-bg: #f4f7fb;
-    --ov-text: #0f172a;
-    --ov-muted: #475569;
+    --ov-bg: #f1f6fb;
+    --ov-text: #0a1628;
+    --ov-muted: #43536a;
     --ov-brand: #0f766e;
-    --ov-brand-dark: #0f5f59;
+    --ov-brand-dark: #0d4f75;
     --ov-accent: #f59e0b;
-    --ov-line: #dbe5ef;
+    --ov-line: #d6e2ef;
   }
 
   html, body, #root {
@@ -28,6 +28,11 @@
       linear-gradient(180deg, #f9fbff 0%, var(--ov-bg) 100%);
     font-family: 'Manrope', sans-serif;
   }
+
+  h1, h2, h3 {
+    font-family: 'Sora', sans-serif;
+    letter-spacing: -0.02em;
+  }
 }
 
 @layer components {
@@ -42,7 +47,7 @@
   .surface {
     background: linear-gradient(180deg, #ffffff 0%, #fbfdff 100%);
     border: 1px solid var(--ov-line);
-    box-shadow: 0 10px 35px rgba(15, 23, 42, 0.08);
+    box-shadow: 0 14px 36px rgba(8, 20, 44, 0.09);
     @apply rounded-2xl;
   }
 
@@ -102,13 +107,50 @@
 
   .hero-gradient {
     background:
-      radial-gradient(circle at 16% 20%, rgba(15, 118, 110, 0.25), transparent 42%),
-      radial-gradient(circle at 88% 84%, rgba(245, 158, 11, 0.22), transparent 38%),
-      linear-gradient(135deg, #062c35 0%, #0f766e 55%, #0b5a8c 100%);
+      radial-gradient(circle at 16% 20%, rgba(15, 118, 110, 0.32), transparent 42%),
+      radial-gradient(circle at 88% 84%, rgba(245, 158, 11, 0.24), transparent 38%),
+      linear-gradient(130deg, #041f38 0%, #0d5f8f 40%, #0f766e 100%);
+  }
+
+  .glass-panel {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.08) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    backdrop-filter: blur(12px);
+  }
+
+  .img-card {
+    @apply relative overflow-hidden rounded-2xl;
+    min-height: 180px;
+    border: 1px solid rgba(255, 255, 255, 0.32);
+    box-shadow: 0 12px 22px rgba(8, 20, 44, 0.25);
+  }
+
+  .img-card img {
+    @apply absolute inset-0 h-full w-full object-cover;
+  }
+
+  .img-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(4, 18, 40, 0.05) 0%, rgba(4, 18, 40, 0.6) 100%);
+  }
+
+  .img-card-content {
+    @apply relative z-10 p-4 text-white;
+  }
+
+  .section-kicker {
+    @apply text-xs font-semibold uppercase tracking-[0.18em];
+    color: color-mix(in srgb, var(--ov-brand) 70%, #0b1530);
   }
 
   .slide-up {
     animation: slide-up 0.7s ease-out both;
+  }
+
+  .float-in {
+    animation: float-in 0.8s ease-out both;
   }
 }
 
@@ -120,5 +162,16 @@
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+@keyframes float-in {
+  from {
+    opacity: 0;
+    transform: translateY(22px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
   }
 }
