@@ -9,6 +9,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -25,56 +26,34 @@ public class ReservationService {
             throw new IllegalArgumentException("Invalid check-in/check-out dates");
         }
 
+        if (req.getRoomId() == null || req.getRoomId().isBlank()) {
+            throw new IllegalArgumentException("Please select a room");
+        }
+
         // If a specific room is selected, reserve that exact room.
-        if (req.getRoomId() != null && !req.getRoomId().isBlank()) {
-            Room selectedRoom = roomRepository.findById(req.getRoomId())
-                    .orElseThrow(() -> new IllegalArgumentException("Selected room not found"));
+        Room selectedRoom = roomRepository.findById(req.getRoomId())
+                .orElseThrow(() -> new IllegalArgumentException("Selected room not found"));
 
-            if (!selectedRoom.getRoomType().equals(req.getRoomType())) {
-                throw new IllegalArgumentException("Selected room does not match room type");
-            }
-
-            List<Reservation> existing = reservationRepository.findByRoomId(selectedRoom.getId());
-            boolean conflict = existing.stream().anyMatch(ex -> datesOverlap(ex.getCheckIn(), ex.getCheckOut(), req.getCheckIn(), req.getCheckOut()));
-            if (conflict) {
-                throw new IllegalStateException("Selected room is not available for the chosen dates");
-            }
-
-            Reservation res = new Reservation();
-            res.setReservationNumber(generateReservationNumber());
-            res.setGuestName(req.getGuestName().trim());
-            res.setAddress(req.getAddress().trim());
-            res.setContact(req.getContact().trim());
-            res.setRoomType(selectedRoom.getRoomType());
-            res.setRoomId(selectedRoom.getId());
-            res.setRoomNumber(selectedRoom.getRoomNumber());
-            res.setRoomPrice(selectedRoom.getPricePerNight() != null ? selectedRoom.getPricePerNight() : defaultRate(selectedRoom.getRoomType()));
-            res.setCheckIn(req.getCheckIn());
-            res.setCheckOut(req.getCheckOut());
-            return reservationRepository.save(res);
+        if (!selectedRoom.getRoomType().equals(req.getRoomType())) {
+            throw new IllegalArgumentException("Selected room does not match room type");
         }
 
-        // find available room of requested type
-        List<Room> rooms = roomRepository.findByRoomType(req.getRoomType());
-        for(Room r: rooms){
-            List<Reservation> existing = reservationRepository.findByRoomId(r.getId());
-            boolean conflict = existing.stream().anyMatch(ex -> datesOverlap(ex.getCheckIn(), ex.getCheckOut(), req.getCheckIn(), req.getCheckOut()));
-            if(!conflict){
-                Reservation res = new Reservation();
-                res.setReservationNumber(generateReservationNumber());
-                res.setGuestName(req.getGuestName().trim());
-                res.setAddress(req.getAddress().trim());
-                res.setContact(req.getContact().trim());
-                res.setRoomType(r.getRoomType());
-                res.setRoomId(r.getId());
-                res.setRoomNumber(r.getRoomNumber());
-                res.setRoomPrice(r.getPricePerNight() != null ? r.getPricePerNight() : defaultRate(r.getRoomType()));
-                res.setCheckIn(req.getCheckIn());
-                res.setCheckOut(req.getCheckOut());
-                return reservationRepository.save(res);
-            }
+        if (hasRoomConflict(selectedRoom.getId(), selectedRoom.getRoomNumber(), req.getCheckIn(), req.getCheckOut(), null)) {
+            throw new IllegalStateException("Selected room is not available for the chosen dates");
         }
-        throw new IllegalStateException("No available rooms for the selected dates and room type");
+
+        Reservation res = new Reservation();
+        res.setReservationNumber(generateReservationNumber());
+        res.setGuestName(req.getGuestName().trim());
+        res.setAddress(req.getAddress().trim());
+        res.setContact(req.getContact().trim());
+        res.setRoomType(selectedRoom.getRoomType());
+        res.setRoomId(selectedRoom.getId());
+        res.setRoomNumber(selectedRoom.getRoomNumber());
+        res.setRoomPrice(selectedRoom.getPricePerNight() != null ? selectedRoom.getPricePerNight() : defaultRate(selectedRoom.getRoomType()));
+        res.setCheckIn(req.getCheckIn());
+        res.setCheckOut(req.getCheckOut());
+        return reservationRepository.save(res);
     }
 
     public Optional<Reservation> findByReservationNumber(String reservationNumber){
@@ -102,20 +81,24 @@ public class ReservationService {
             throw new IllegalArgumentException("Invalid check-in/check-out dates");
         }
 
-        // check room availability for the same room
-        java.util.List<Reservation> reservations = reservationRepository.findByRoomId(existing.getRoomId());
-        boolean conflict = reservations.stream().filter(r -> !r.getId().equals(existing.getId()))
-                .anyMatch(r -> datesOverlap(r.getCheckIn(), r.getCheckOut(), req.getCheckIn(), req.getCheckOut()));
-        if(conflict) throw new IllegalStateException("Updated dates conflict with existing booking");
+        String targetRoomId = (req.getRoomId() != null && !req.getRoomId().isBlank()) ? req.getRoomId() : existing.getRoomId();
+        Room targetRoom = roomRepository.findById(targetRoomId)
+                .orElseThrow(() -> new IllegalArgumentException("Selected room not found"));
+
+        if (!targetRoom.getRoomType().equals(req.getRoomType())) {
+            throw new IllegalArgumentException("Selected room does not match room type");
+        }
+
+        boolean conflict = hasRoomConflict(targetRoom.getId(), targetRoom.getRoomNumber(), req.getCheckIn(), req.getCheckOut(), existing.getId());
+        if(conflict) throw new IllegalStateException("Updated dates conflict with existing booking for this room");
 
         existing.setGuestName(req.getGuestName().trim());
         existing.setAddress(req.getAddress().trim());
         existing.setContact(req.getContact().trim());
-        roomRepository.findById(existing.getRoomId()).ifPresent(room -> {
-            existing.setRoomType(room.getRoomType());
-            existing.setRoomNumber(room.getRoomNumber());
-            existing.setRoomPrice(room.getPricePerNight() != null ? room.getPricePerNight() : defaultRate(room.getRoomType()));
-        });
+        existing.setRoomId(targetRoom.getId());
+        existing.setRoomType(targetRoom.getRoomType());
+        existing.setRoomNumber(targetRoom.getRoomNumber());
+        existing.setRoomPrice(targetRoom.getPricePerNight() != null ? targetRoom.getPricePerNight() : defaultRate(targetRoom.getRoomType()));
         existing.setCheckIn(req.getCheckIn());
         existing.setCheckOut(req.getCheckOut());
         return reservationRepository.save(existing);
@@ -160,5 +143,18 @@ public class ReservationService {
         reservation.setRoomPrice(resolvedPrice);
         reservation.setRoomNumber(resolvedRoomNumber);
         return reservationRepository.save(reservation);
+    }
+
+    private boolean hasRoomConflict(String roomId, String roomNumber, LocalDate checkIn, LocalDate checkOut, String excludeReservationId) {
+        LinkedHashMap<String, Reservation> candidates = new LinkedHashMap<>();
+        if (roomId != null && !roomId.isBlank()) {
+            reservationRepository.findByRoomId(roomId).forEach(r -> candidates.put(r.getId(), r));
+        }
+        if (roomNumber != null && !roomNumber.isBlank()) {
+            reservationRepository.findByRoomNumber(roomNumber).forEach(r -> candidates.put(r.getId(), r));
+        }
+        return candidates.values().stream()
+                .filter(r -> excludeReservationId == null || !excludeReservationId.equals(r.getId()))
+                .anyMatch(r -> datesOverlap(r.getCheckIn(), r.getCheckOut(), checkIn, checkOut));
     }
 }

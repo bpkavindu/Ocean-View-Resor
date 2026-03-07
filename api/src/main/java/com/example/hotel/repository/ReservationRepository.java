@@ -13,5 +13,7 @@ public interface ReservationRepository extends MongoRepository<Reservation, Stri
 
     List<Reservation> findByRoomId(String roomId);
 
+    List<Reservation> findByRoomNumber(String roomNumber);
+
     List<Reservation> findByRoomType(String roomType);
 }
